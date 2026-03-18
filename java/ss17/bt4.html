@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Việc Tết</title>
+
+    <style>
+        body {
+            font-family: Verdana;
+            background: #ffeaea;
+            display: flex;
+            justify-content: center;
+            margin-top: 60px;
+        }
+
+        .app {
+            width: 380px;
+            background: #fff;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+
+        .top {
+            background: #b02a37;
+            color: white;
+            text-align: center;
+            padding: 18px;
+        }
+
+        .top small {
+            font-size: 12px;
+        }
+
+        .add {
+            display: flex;
+            padding: 12px;
+            gap: 8px;
+        }
+
+        .add input {
+            flex: 1;
+            padding: 8px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+
+        .add button {
+            background: #ff8800;
+            border: none;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .list {
+            padding: 12px;
+        }
+
+        .row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #fff4cc;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            border-left: 4px solid #ff8800;
+        }
+
+        .row.done {
+            background: #d8f3dc;
+            border-left: 4px solid green;
+            text-decoration: line-through;
+        }
+
+        .left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+            cursor: pointer;
+        }
+
+        .dot {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            border: 2px solid gray;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 11px;
+        }
+
+        .done .dot {
+            background: green;
+            color: white;
+            border: none;
+        }
+
+        .remove {
+            cursor: pointer;
+            color: #888;
+        }
+
+        .remove:hover {
+            color: red;
+        }
+
+        .bottom {
+            text-align: center;
+            font-size: 12px;
+            color: gray;
+            padding: 8px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <div class="top">
+        <h3>Danh sách việc Tết 🎇</h3>
+        <small>Nhấn để hoàn thành</small>
+    </div>
+
+    <div class="add">
+        <input id="input" placeholder="Nhập việc...">
+        <button onclick="create()">Thêm</button>
+    </div>
+
+    <div id="root" class="list"></div>
+
+    <div class="bottom">Lưu tự động</div>
+
+</div>
+
+<script>
+
+    const defaultJobs = [
+        { id: 1, title: "Mua bánh chưng", ok: true },
+        { id: 2, title: "Dọn nhà", ok: false },
+        { id: 3, title: "Trang trí Tết", ok: false },
+        { id: 4, title: "Chuẩn bị lì xì", ok: false }
+    ];
+
+    let jobs = JSON.parse(localStorage.getItem("tetJobs")) || defaultJobs;
+
+    localStorage.setItem("tetJobs", JSON.stringify(jobs));
+
+    function display() {
+        document.getElementById("root").innerHTML = jobs.map((j, i) => `
+            <div class="row ${j.ok ? "done" : ""}">
+                
+                <div class="left" onclick="check(${i})">
+                    <div class="dot">${j.ok ? "✔" : ""}</div>
+                    ${j.title}
+                </div>
+
+                <span class="remove" onclick="removeItem(${i})">✖</span>
+
+            </div>
+        `).join("");
+    }
+
+    function check(i) {
+        jobs[i].ok = !jobs[i].ok;
+        save();
+    }
+
+    function create() {
+        let input = document.getElementById("input");
+        let text = input.value.trim();
+
+        if (!text) {
+            alert("Enter that");
+            return;
+        }
+
+        jobs.unshift({
+            id: Date.now(),
+            title: text,
+            ok: false
+        });
+
+        input.value = "";
+        save();
+    }
+
+    function removeItem(i) {
+        if (confirm("Are you sure delet that")) {
+            jobs.splice(i, 1);
+            save();
+        }
+    }
+
+    function save() {
+        localStorage.setItem("tetJobs", JSON.stringify(jobs));
+        display();
+    }
+
+    document.getElementById("input").addEventListener("keydown", e => {
+        if (e.key === "Enter") create();
+    });
+
+    display();
+
+</script>
+
+</body>
+</html>

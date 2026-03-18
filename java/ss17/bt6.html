@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý việc Tết</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #fff1f1;
+            display: flex;
+            justify-content: center;
+            margin-top: 60px;
+        }
+
+        .card {
+            width: 400px;
+            background: #fff;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .title {
+            background: #ba181b;
+            color: white;
+            text-align: center;
+            padding: 15px;
+        }
+
+        .info {
+            text-align: center;
+            background: #ffe8a1;
+            padding: 8px;
+            font-size: 14px;
+        }
+
+        .control {
+            display: flex;
+            gap: 8px;
+            padding: 10px;
+        }
+
+        .control input {
+            flex: 1;
+            padding: 8px;
+            border-radius: 5px;
+        }
+
+        .btn {
+            border: none;
+            padding: 8px;
+            border-radius: 5px;
+            cursor: pointer;
+            color: white;
+        }
+
+        .add { background: #f77f00; }
+        .clear { background: #d00000; }
+
+        .list {
+            padding: 10px;
+        }
+
+        .row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #fff4cc;
+            padding: 10px;
+            margin-bottom: 8px;
+            border-radius: 6px;
+        }
+
+        .row.done {
+            background: #d8f3dc;
+            text-decoration: line-through;
+        }
+
+        .left {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex: 1;
+            cursor: pointer;
+        }
+
+        .mark {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            border: 2px solid gray;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .done .mark {
+            background: green;
+            color: white;
+            border: none;
+        }
+
+        .actions span {
+            margin-left: 8px;
+            cursor: pointer;
+        }
+
+        .edit { color: orange; }
+        .del { color: gray; }
+        .del:hover { color: red; }
+
+        .empty {
+            text-align: center;
+            color: gray;
+            margin-top: 15px;
+        }
+
+        .editInput {
+            width: 100%;
+            padding: 5px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="card">
+
+    <div class="title">
+        <h3>Việc cần làm Tết 🎇</h3>
+    </div>
+
+    <div id="info" class="info"></div>
+
+    <div class="control">
+        <input id="inp" placeholder="Nhập việc...">
+        <button class="btn add" onclick="add()">+</button>
+        <button class="btn clear" onclick="clearAll()">X</button>
+    </div>
+
+    <div id="list" class="list"></div>
+
+</div>
+
+<script>
+
+    const seed = [
+        { id: 1, text: "Mua bánh chưng", done: true },
+        { id: 2, text: "Dọn nhà", done: false },
+        { id: 3, text: "Chuẩn bị lì xì", done: false }
+    ];
+
+    let data = JSON.parse(localStorage.getItem("tetApp")) ?? seed;
+    let editingIndex = null;
+
+    function draw() {
+
+        let total = data.length;
+        let finished = data.filter(x => x.done).length;
+        let percent = total ? Math.round(finished * 100 / total) : 0;
+
+        document.getElementById("info").innerText =
+            `Tổng: ${total} | Xong: ${finished} (${percent}%)`;
+
+        if (total === 0) {
+            document.getElementById("list").innerHTML =
+                `<div class="empty">Không có dữ liệu</div>`;
+            return;
+        }
+
+        document.getElementById("list").innerHTML = data.map((item, i) => {
+
+            return `
+            <div class="row ${item.done ? "done" : ""}">
+
+                ${
+                    editingIndex === i
+                    ? `<input class="editInput"
+                        value="${item.text}"
+                        onkeydown="handle(event, ${i})"
+                        id="editBox">`
+                    : `<div class="left" onclick="toggle(${i})">
+                        <div class="mark">${item.done ? "✔" : ""}</div>
+                        ${item.text}
+                    </div>`
+                }
+
+                <div class="actions">
+                    <span class="edit" onclick="edit(${i})">✏</span>
+                    <span class="del" onclick="remove(${i})">🗑</span>
+                </div>
+
+            </div>
+            `;
+
+        }).join("");
+
+        if (editingIndex !== null) {
+            let el = document.getElementById("editBox");
+            el.focus();
+            el.select();
+        }
+    }
+
+    function save() {
+        localStorage.setItem("tetApp", JSON.stringify(data));
+        draw();
+    }
+
+    function toggle(i) {
+        data[i].done = !data[i].done;
+        save();
+    }
+
+    function add() {
+        let input = document.getElementById("inp");
+        let val = input.value.trim();
+
+        if (!val) return alert("Nhập gì đó 😑");
+
+        data.unshift({
+            id: Date.now(),
+            text: val,
+            done: false
+        });
+
+        input.value = "";
+        save();
+    }
+
+    function remove(i) {
+        if (confirm("Xóa hả?")) {
+            data.splice(i, 1);
+            save();
+        }
+    }
+
+    function clearAll() {
+        if (confirm("Xóa hết luôn?")) {
+            data = [];
+            save();
+        }
+    }
+
+    function edit(i) {
+        editingIndex = i;
+        draw();
+    }
+
+    function handle(e, i) {
+
+        if (e.key === "Enter") {
+            let val = e.target.value.trim();
+
+            if (!val) return alert("Không được rỗng");
+
+            data[i].text = val;
+            editingIndex = null;
+            save();
+        }
+
+        if (e.key === "Escape") {
+            editingIndex = null;
+            draw();
+        }
+    }
+
+    document.getElementById("inp").addEventListener("keydown", e => {
+        if (e.key === "Enter") add();
+    });
+
+    draw();
+
+</script>
+
+</body>
+</html>

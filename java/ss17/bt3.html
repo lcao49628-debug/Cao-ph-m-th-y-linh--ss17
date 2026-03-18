@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Checklist Tết</title>
+
+    <style>
+        body {
+            font-family: Tahoma;
+            background: #fff0f0;
+            display: flex;
+            justify-content: center;
+            margin-top: 60px;
+        }
+
+        .box {
+            width: 370px;
+            background: #ffffff;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .title {
+            background: #c1121f;
+            color: white;
+            text-align: center;
+            padding: 18px;
+        }
+
+        .input-area {
+            display: flex;
+            gap: 8px;
+            padding: 12px;
+        }
+
+        .input-area input {
+            flex: 1;
+            padding: 8px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        .input-area button {
+            background: #f77f00;
+            border: none;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .list-area {
+            padding: 12px;
+        }
+
+        .task {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            background: #ffe5b4;
+            border-left: 4px solid #f77f00;
+        }
+
+        .task.completed {
+            background: #d8f3dc;
+            border-left: 4px solid green;
+            text-decoration: line-through;
+        }
+
+        .circle {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            border: 2px solid gray;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 11px;
+        }
+
+        .completed .circle {
+            background: green;
+            color: white;
+            border: none;
+        }
+
+        .note {
+            text-align: center;
+            font-size: 12px;
+            color: gray;
+            padding: 8px;
+        }
+    </style>
+
+</head>
+
+<body>
+
+<div class="box">
+
+    <div class="title">
+        <h3>Checklist chuẩn bị Tết 🎆</h3>
+        <p>Nhấn để đánh dấu xong</p>
+    </div>
+
+    <div class="input-area">
+        <input id="inputTask" placeholder="Thêm việc cần làm...">
+        <button onclick="addNew()">Thêm</button>
+    </div>
+
+    <div id="display" class="list-area"></div>
+
+    <div class="note">Tự động lưu dữ liệu</div>
+
+</div>
+
+<script>
+
+    const defaultData = [
+        { id: 1, name: "Mua bánh chưng", status: true },
+        { id: 2, name: "Dọn dẹp nhà cửa", status: false },
+        { id: 3, name: "Trang trí Tết", status: false },
+        { id: 4, name: "Chuẩn bị lì xì", status: false }
+    ];
+
+    let list = JSON.parse(localStorage.getItem("tetList"));
+
+    if (!list) {
+        list = defaultData;
+        localStorage.setItem("tetList", JSON.stringify(list));
+    }
+
+    function draw() {
+        let result = "";
+
+        list.forEach((item, i) => {
+            result += `
+            <div class="task ${item.status ? "completed" : ""}" onclick="change(${i})">
+                <div class="circle">${item.status ? "✔" : ""}</div>
+                ${item.name}
+            </div>
+            `;
+        });
+
+        document.getElementById("display").innerHTML = result;
+    }
+
+    function change(i) {
+        list[i].status = !list[i].status;
+
+        localStorage.setItem("tetList", JSON.stringify(list));
+
+        draw();
+    }
+
+    function addNew() {
+        let input = document.getElementById("inputTask");
+        let content = input.value.trim();
+
+        if (content === "") {
+            alert("Nhập gì đó đi 😑");
+            return;
+        }
+
+        let obj = {
+            id: Date.now(),
+            name: content,
+            status: false
+        };
+
+        list.unshift(obj);
+
+        localStorage.setItem("tetList", JSON.stringify(list));
+
+        input.value = "";
+
+        draw();
+    }
+
+    document.getElementById("inputTask").addEventListener("keydown", function(e){
+        if(e.key === "Enter"){
+            addNew();
+        }
+    });
+
+    draw();
+
+</script>
+
+</body>
+
+</html>

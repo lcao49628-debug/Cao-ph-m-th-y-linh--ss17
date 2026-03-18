@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Việc Tết 2026</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #ffecec;
+            display: flex;
+            justify-content: center;
+            margin-top: 50px;
+        }
+
+        .wrap {
+            width: 380px;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .head {
+            background: #c9184a;
+            color: white;
+            text-align: center;
+            padding: 15px;
+        }
+
+        .add-box {
+            display: flex;
+            gap: 10px;
+            padding: 10px;
+        }
+
+        .add-box input {
+            flex: 1;
+            padding: 8px;
+            border-radius: 5px;
+        }
+
+        .add-box button {
+            background: #ff8500;
+            border: none;
+            color: white;
+            padding: 8px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .list {
+            padding: 10px;
+        }
+
+        .job {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #fff4cc;
+            padding: 10px;
+            margin-bottom: 8px;
+            border-radius: 6px;
+        }
+
+        .job.done {
+            background: #d8f3dc;
+            text-decoration: line-through;
+        }
+
+        .left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+            cursor: pointer;
+        }
+
+        .circle {
+            width: 18px;
+            height: 18px;
+            border: 2px solid gray;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .done .circle {
+            background: green;
+            color: white;
+            border: none;
+        }
+
+        .actions span {
+            cursor: pointer;
+            margin-left: 8px;
+        }
+
+        .edit {
+            color: orange;
+        }
+
+        .del {
+            color: gray;
+        }
+
+        .del:hover {
+            color: red;
+        }
+
+        .edit-box {
+            width: 100%;
+            padding: 5px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="wrap">
+
+    <div class="head">
+        <h3>Checklist Tết 🎆</h3>
+    </div>
+
+    <div class="add-box">
+        <input id="inputJob" placeholder="Nhập việc cần làm...">
+        <button onclick="addJob()">+</button>
+    </div>
+
+    <div id="output" class="list"></div>
+
+</div>
+
+<script>
+
+    const defaultList = [
+        { id: 1, name: "Mua bánh chưng", done: true },
+        { id: 2, name: "Dọn nhà", done: false },
+        { id: 3, name: "Chuẩn bị lì xì", done: false }
+    ];
+
+    let jobs = JSON.parse(localStorage.getItem("tet2026")) || defaultList;
+
+    let editing = null;
+
+    function renderList() {
+        let html = "";
+
+        jobs.forEach((item, i) => {
+
+            html += `<div class="job ${item.done ? "done" : ""}">`;
+
+            if (editing === i) {
+                html += `
+                    <input class="edit-box"
+                        value="${item.name}"
+                        onkeydown="handleKey(event, ${i})"
+                        id="editBox">
+                `;
+            } else {
+                html += `
+                    <div class="left" onclick="toggleJob(${i})">
+                        <div class="circle">${item.done ? "✔" : ""}</div>
+                        ${item.name}
+                    </div>
+                `;
+            }
+
+            html += `
+                <div class="actions">
+                    <span class="edit" onclick="editJob(${i})">✏</span>
+                    <span class="del" onclick="removeJob(${i})">🗑</span>
+                </div>
+            `;
+
+            html += `</div>`;
+        });
+
+        document.getElementById("output").innerHTML = html;
+
+        if (editing !== null) {
+            let box = document.getElementById("editBox");
+            box.focus();
+            box.select();
+        }
+    }
+
+    function toggleJob(i) {
+        jobs[i].done = !jobs[i].done;
+        saveData();
+    }
+
+    function addJob() {
+        let input = document.getElementById("inputJob");
+        let text = input.value.trim();
+
+        if (!text) return alert("Enter that");
+
+        jobs.unshift({
+            id: Date.now(),
+            name: text,
+            done: false
+        });
+
+        input.value = "";
+        saveData();
+    }
+
+    function removeJob(i) {
+        if (confirm("Are you sure delet that")) {
+            jobs.splice(i, 1);
+            saveData();
+        }
+    }
+
+    function editJob(i) {
+        editing = i;
+        renderList();
+    }
+
+    function handleKey(e, i) {
+
+        if (e.key === "Enter") {
+            let value = e.target.value.trim();
+
+            if (!value) return alert("Không được rỗng");
+
+            jobs[i].name = value;
+            editing = null;
+            saveData();
+        }
+
+        if (e.key === "Escape") {
+            editing = null;
+            renderList();
+        }
+    }
+
+    function saveData() {
+        localStorage.setItem("tet2026", JSON.stringify(jobs));
+        renderList();
+    }
+
+    document.getElementById("inputJob").addEventListener("keydown", e => {
+        if (e.key === "Enter") addJob();
+    });
+
+    renderList();
+
+</script>
+
+</body>
+</html>
